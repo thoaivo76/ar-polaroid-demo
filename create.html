@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo ảnh AR Polaroid — Creator Studio</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "mindar-image": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">✦</span>
+        <span>AR Polaroid</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link" href="./index.html">Demo mẫu</a>
+        <a class="nav-link" href="./view.html?id=demo-hoian">Mở Camera AR</a>
+        <a class="nav-link cta active" href="./create.html">+ Tạo ảnh AR mới</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom:24px;">
+      <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:6px;">Tạo ảnh Polaroid AR của riêng bạn</h1>
+      <p class="section-sub" style="margin:0;">
+        Tải lên 1 ảnh + 1 video → tự động biên dịch tracking <code>.mind</code> → nhận khung ảnh in 300 DPI kèm QR code & đẩy lên GitHub Pages.
+      </p>
+    </div>
+
+    <div class="creator-layout">
+      <!-- Left Column: Steps -->
+      <div>
+        <!-- Step 1 -->
+        <section class="panel">
+          <div class="panel-head">
+            <span class="badge-step">1</span>
+            <h2>Tải lên Video & Ảnh tĩnh</h2>
+          </div>
+
+          <div class="upload-grid">
+            <div>
+              <div id="videoDrop" class="dropzone">
+                <input id="videoInput" type="file" accept="video/mp4,video/quicktime,video/webm" />
+                <div class="dropzone-title">🎬 Chọn Video (MP4 / MOV)</div>
+                <div class="dropzone-sub">Khuyên dùng 5–15 giây, &lt;15MB</div>
+              </div>
+              <div id="videoStatus" class="file-status"></div>
+              <div id="videoWarn" class="file-warning"></div>
+            </div>
+
+            <div>
+              <div id="photoDrop" class="dropzone">
+                <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" />
+                <div class="dropzone-title">🖼 Chọn Ảnh in (JPG / PNG)</div>
+                <div class="dropzone-sub">Hoặc lấy trực tiếp từ khung hình video</div>
+              </div>
+              <div id="photoStatus" class="file-status"></div>
+            </div>
+          </div>
+
+          <!-- Optional Frame Grabber from uploaded video -->
+          <div id="frameGrabber" class="frame-grabber">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+              <strong style="font-size:0.86rem;">💡 Chọn khung hình từ video làm ảnh in (khớp chuyển động 100%)</strong>
+              <span id="grabTime" style="font-size:0.78rem;color:var(--text-muted);">0.0s</span>
+            </div>
+            <video id="grabVideo" muted playsinline style="display:none;"></video>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <input id="grabSlider" type="range" min="0" max="5" step="0.05" value="0" style="flex:1;" />
+              <button id="grabFrameBtn" class="btn btn-secondary btn-sm" type="button">Lấy khung hình này</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2 -->
+        <section class="panel">
+          <div class="panel-head">
+            <span class="badge-step">2</span>
+            <h2>Chọn cỡ khung in & Thông tin</h2>
+          </div>
+
+          <div class="field">
+            <label>Kích thước khung Polaroid (300 DPI chuẩn in)</label>
+            <div class="preset-pills">
+              <button type="button" class="preset-pill active" data-preset="polaroid-6x9">
+                <strong>6 × 9 cm</strong>
+                <span>Polaroid Mini (3:4)</span>
+              </button>
+              <button type="button" class="preset-pill" data-preset="polaroid-square">
+                <strong>8.8 × 10.7 cm</strong>
+                <span>Polaroid Vuông (1:1)</span>
+              </button>
+              <button type="button" class="preset-pill" data-preset="photo-10x15">
+                <strong>10 × 15 cm</strong>
+                <span>Khổ ảnh rửa 4×6</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="captionInput">Dòng chữ trên khung ảnh</label>
+              <input id="captionInput" type="text" placeholder="Vd: Đà Lạt mùa thu..." value="Kỷ niệm sống động" />
+            </div>
+
+            <div class="field">
+              <label for="dateInput">Ngày tháng (tùy chọn)</label>
+              <input id="dateInput" type="text" placeholder="12/2026" />
+            </div>
+
+            <div class="field">
+              <label for="slugInput">Mã ảnh (URL ID)</label>
+              <input id="slugInput" type="text" placeholder="ky-niem-song-dong" value="ky-niem-song-dong" />
+              <span class="field-hint">Chỉ gồm chữ thường không dấu, số và dấu gạch ngang.</span>
+            </div>
+
+            <div class="field">
+              <label for="baseUrlInput">Địa chỉ GitHub Pages</label>
+              <input id="baseUrlInput" type="url" placeholder="https://thoaivo76.github.io/ar-polaroid-demo" />
+              <span class="field-hint">Link này sẽ được nhúng vào mã QR trên khung ảnh.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 3 -->
+        <section class="panel">
+          <div class="panel-head">
+            <span class="badge-step">3</span>
+            <h2>Biên dịch AR & Xuất ảnh in</h2>
+          </div>
+
+          <button id="buildBtn" class="btn btn-primary" type="button" style="width:100%;" disabled>
+            ⚡ Biên dịch AR (.mind) & Tạo ảnh in 300 DPI
+          </button>
+
+          <div id="progressWrap" class="progress-wrap">
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div id="progressLabel" class="progress-label">Đang chuẩn bị...</div>
+          </div>
+
+          <div id="buildError" class="status-banner"></div>
+
+          <div id="resultBox" class="result-box">
+            <h4>✓ Đã tạo xong ảnh in 300 DPI & file AR!</h4>
+            <div class="download-grid">
+              <button id="dlPolaroidBtn" class="btn btn-primary btn-sm" type="button">
+                ⬇ Tải ảnh Polaroid đơn (PNG)
+              </button>
+              <button id="dlA4Btn" class="btn btn-secondary btn-sm" type="button">
+                🖨 Tải tờ A4 có đường cắt (PNG)
+              </button>
+            </div>
+            <button id="dlZipBtn" class="btn btn-secondary btn-sm" type="button" style="width:100%;">
+              📦 Cách 1: Tải gói ZIP (giải nén vào repo &amp; git push)
+            </button>
+
+            <div class="github-box">
+              <details open>
+                <summary>🚀 Cách 2: Đẩy thẳng lên GitHub Pages chỉ với 1 nút bấm</summary>
+                <p class="field-hint" style="margin:8px 0 12px;">
+                  Nhập GitHub Fine-grained Token (chỉ cần quyền <strong>Contents: Read and write</strong> cho repo này). Token chỉ lưu cục bộ trong trình duyệt của bạn.
+                </p>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="ghRepoInput">GitHub Repo (owner/repo)</label>
+                    <input id="ghRepoInput" type="text" placeholder="thoaivo76/ar-polaroid-demo" />
+                  </div>
+                  <div class="field">
+                    <label for="ghBranchInput">Nhánh (Branch)</label>
+                    <input id="ghBranchInput" type="text" value="main" />
+                  </div>
+                  <div class="field full">
+                    <label for="ghTokenInput">GitHub Personal Access Token</label>
+                    <input id="ghTokenInput" type="password" placeholder="github_pat_... hoặc ghp_..." />
+                  </div>
+                </div>
+                <button id="ghPublishBtn" class="btn btn-primary btn-sm" type="button" style="width:100%;">
+                  ☁ Đẩy thẳng lên GitHub Pages ngay
+                </button>
+                <div id="ghStatus" class="status-banner"></div>
+              </details>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Polaroid Preview -->
+      <aside class="preview-sticky">
+        <div class="panel">
+          <div class="panel-head" style="justify-content:space-between;">
+            <h2>Xem trước khung in</h2>
+            <span style="font-size:0.78rem;color:var(--text-muted);">Chuẩn 300 DPI</span>
+          </div>
+          <div class="preview-canvas-wrap">
+            <canvas id="polaroidPreviewCanvas"></canvas>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-muted);word-break:break-all;">
+            <strong>Link trong mã QR:</strong><br />
+            <span id="qrUrlPreview"></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="./js/creator.js"></script>
+</body>
+</html>

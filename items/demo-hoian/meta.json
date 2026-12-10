@@ -1,0 +1,15 @@
+{
+  "id": "demo-hoian",
+  "caption": "Hội An chiều buông",
+  "date": "12/2026",
+  "presetId": "polaroid-6x9",
+  "presetName": "Polaroid Mini 6×9 cm",
+  "photoAspect": 0.75,
+  "videoWidth": 540,
+  "videoHeight": 720,
+  "photoFile": "photo.jpg",
+  "videoFile": "video.mp4",
+  "targetFile": "target.mind",
+  "polaroidFile": "polaroid.png",
+  "createdAt": "2026-12-10T11:35:09.026Z"
+}

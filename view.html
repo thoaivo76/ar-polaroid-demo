@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Xem Ảnh AR Sống Động</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+      }
+    }
+  </script>
+</head>
+<body class="ar-page">
+  <!-- MindAR Camera + WebGL Container -->
+  <div id="ar-container"></div>
+
+  <!-- 1-Tap Start Overlay (unlocks Camera + Unmuted Audio on iOS/Android) -->
+  <div id="startOverlay" class="ar-start-overlay">
+    <div class="ar-start-card">
+      <div class="ar-thumb-wrap">
+        <img id="startThumb" src="" alt="Ảnh mục tiêu AR" />
+      </div>
+      <h1 id="startTitle">Đang tải ảnh AR...</h1>
+      <p id="startDesc">Vui lòng chờ trong giây lát...</p>
+      <button id="startBtn" class="btn btn-primary" style="width:100%;" disabled>
+        📷 Bật Camera AR & Âm thanh
+      </button>
+      <div id="startError" class="status-banner"></div>
+      <div style="margin-top:16px;">
+        <a href="./index.html" style="font-size:0.82rem;color:var(--text-muted);text-decoration:underline;">
+          ← Quay lại trang chủ
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div class="ar-hud-top">
+    <a class="hud-pill" href="./index.html">← Trang chủ</a>
+    <div class="hud-pill">
+      <span id="statusDot" class="status-dot"></span>
+      <span id="statusText">Sẵn sàng</span>
+    </div>
+  </div>
+
+  <!-- Scanning Reticle -->
+  <div id="arReticle" class="ar-reticle">
+    <div id="reticleBox" class="reticle-box">
+      <span class="reticle-corner tl"></span>
+      <span class="reticle-corner tr"></span>
+      <span class="reticle-corner bl"></span>
+      <span class="reticle-corner br"></span>
+      <span class="reticle-scanline"></span>
+    </div>
+    <div id="reticleTip" class="reticle-tip">Đưa camera soi thẳng vào tấm ảnh Polaroid</div>
+  </div>
+
+  <!-- Bottom Floating Controls -->
+  <div class="ar-hud-bottom">
+    <button id="muteBtn" class="hud-btn" type="button">🔊 Đang bật tiếng</button>
+    <button id="replayBtn" class="hud-btn" type="button">↺ Phát lại</button>
+    <button id="fullscreenBtn" class="hud-btn" type="button">⛶ Toàn màn hình</button>
+  </div>
+
+  <!-- Fullscreen Video Modal -->
+  <div id="fsModal" class="fs-modal">
+    <video id="fsVideo" controls playsinline webkit-playsinline loop></video>
+    <button id="fsCloseBtn" class="btn btn-secondary fs-close" type="button">✕ Quay lại Camera AR</button>
+  </div>
+
+  <script type="module" src="./js/viewer.js"></script>
+</body>
+</html>

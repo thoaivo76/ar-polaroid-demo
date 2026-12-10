@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR Polaroid Studio — Quét ảnh chuyển động không cần App</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">✦</span>
+        <span>AR Polaroid</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-link active" href="./index.html">Demo mẫu</a>
+        <a class="nav-link" href="./view.html?id=demo-hoian">Mở Camera AR</a>
+        <a class="nav-link cta" href="./create.html">+ Tạo ảnh AR mới</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">WebAR · Không cần cài App · Chạy trên Safari & Chrome</span>
+        <h1>In một tấm ảnh nhỏ.<br />Quét QR để ảnh sống dậy.</h1>
+        <p class="lead">
+          Tải lên 1 tấm ảnh + 1 đoạn video, hệ thống tự động biên dịch dữ liệu AR và xuất ra khung Polaroid 300 DPI kèm mã QR. Chỉ cần giơ điện thoại quét QR và soi vào ảnh là video tự động phát khớp khít trên khung ảnh.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="./create.html">✨ Tạo ảnh AR của bạn</a>
+          <a class="btn btn-secondary" href="./view.html?id=demo-hoian">📷 Mở trực tiếp Camera AR</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="polaroid-stage">
+          <img
+            class="polaroid-preview-img"
+            src="./items/demo-hoian/polaroid.png"
+            alt="Ảnh Polaroid AR Demo Hội An kèm mã QR"
+          />
+        </div>
+        <div class="stage-hint">
+          <strong>Thử quét ngay trên màn hình này:</strong> Dùng camera điện thoại quét mã QR ở góc dưới ảnh → bấm <em>Bật Camera AR</em> → soi vào bức ảnh Hội An!
+        </div>
+        <div class="btn-row" style="justify-content:center;">
+          <a class="btn btn-ghost btn-sm" href="./items/demo-hoian/polaroid.png" download="demo-hoian-polaroid-6x9-300dpi.png">
+            ⬇ Tải ảnh Polaroid 6×9cm (300 DPI)
+          </a>
+          <a class="btn btn-ghost btn-sm" href="./items/demo-hoian/print-a4.png" download="demo-hoian-print-A4.png">
+            🖨 Tải tờ A4 có đường cắt
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Quy trình 3 bước khép kín</h2>
+      <p class="section-sub">Chạy hoàn toàn trên trình duyệt — miễn phí hosting trên GitHub Pages.</p>
+      <div class="steps-grid">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Tải ảnh & Video</h3>
+          <p>Chọn 1 ảnh + 1 video (hoặc trích luôn 1 khung hình từ video để khớp hoàn hảo 100%). Nhập dòng chú thích viết tay & chọn cỡ khung 6×9cm, 8.8×10.7cm hoặc 10×15cm.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Tự biên dịch & Xuất file in</h3>
+          <p>Trình duyệt tự tạo file tracking <code>.mind</code>, ghép khung Polaroid 300 DPI kèm mã QR và dàn sẵn tờ A4 có đường cắt để mang đi in ngay.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Đẩy lên GitHub Pages & Quét</h3>
+          <p>Tải gói ZIP thả vào repo hoặc bấm 1 nút đẩy thẳng lên GitHub Pages bằng Token. Sau 30 giây, bất kỳ ai quét QR đều xem được ảnh chuyển động.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Thư viện ảnh AR hiện có</h2>
+      <p class="section-sub">Các tấm ảnh đã được xuất bản trên trang này (tải từ <code>items/index.json</code>).</p>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    async function loadGallery() {
+      const grid = document.getElementById('galleryGrid');
+      try {
+        const res = await fetch('./items/index.json?t=' + Date.now());
+        const items = await res.json();
+        if (!Array.isArray(items) || items.length === 0) {
+          grid.innerHTML = '<p class="section-sub">Chưa có ảnh nào.</p>';
+          return;
+        }
+        grid.innerHTML = items.map((item) => `
+          <article class="gallery-card">
+            <div class="gallery-thumb">
+              <img src="./${item.polaroidFile}" alt="${item.caption}" loading="lazy" />
+            </div>
+            <div class="gallery-body">
+              <div>
+                <strong>${item.caption}</strong>
+                <div class="gallery-meta">${item.presetName || 'Polaroid'} · ${item.date || ''}</div>
+              </div>
+              <div class="btn-row" style="margin-top:auto;">
+                <a class="btn btn-primary btn-sm" href="./view.html?id=${encodeURIComponent(item.id)}">📷 Quét AR</a>
+                <a class="btn btn-secondary btn-sm" href="./${item.polaroidFile}" download="${item.id}-polaroid.png">⬇ Tải ảnh in</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = '<p class="section-sub">Không tải được danh sách ảnh.</p>';
+      }
+    }
+    loadGallery();
+  </script>
+</body>
+</html>
